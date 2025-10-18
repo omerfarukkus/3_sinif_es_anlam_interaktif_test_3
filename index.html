@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. Sınıf Eş Anlamlı Kelimeler Testi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #3d4a4a;
+            --container-bg: #4f6060;
+            --option-bg: #445454;
+            --option-border: #5a6d6d;
+            --text-light: #f0f0f0;
+            --text-dark: #cccccc;
+            --correct-color: #5cb85c;
+            --wrong-color: #d9534f;
+            --shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            --option-a-color: #ff9a3c;
+            --option-b-color: #3c91ff;
+            --option-c-color: #ff3c78;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-app-container {
+            background-color: var(--container-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #start-screen, #result-screen {
+            padding: 40px;
+            text-align: center;
+        }
+        
+        #result-screen {
+            display: none;
+        }
+
+        .quiz-container {
+            display: none;
+            padding: 20px 30px 30px 50px;
+            background-color: #fdfaf3; /* Notebook paper color */
+            background-image: 
+                linear-gradient(90deg, rgba(255, 100, 100, 0.6) 2px, transparent 2px), /* Red margin line */
+                repeating-linear-gradient(to bottom, transparent, transparent 2.5rem, #e0e0e0 2.5rem, #e0e0e0 2.52rem); /* Horizontal lines */
+            background-position: 40px 0, 0 0;
+            border: 1px solid #ccc;
+        }
+        
+        #start-screen h1, #result-screen h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        #start-screen p, #result-screen p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            color: var(--text-dark);
+        }
+
+        .start-btn, .restart-btn {
+            color: #fff;
+            border: none;
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(45deg, var(--option-a-color), var(--option-c-color));
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .start-btn:hover, .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .quiz-header {
+            padding-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .question-counter {
+            font-weight: 600;
+            font-size: 0.9rem;
+            background-color: rgba(0,0,0,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .lives-container {
+            display: flex;
+            gap: 8px;
+        }
+
+        .life-icon {
+            font-size: 1.5rem;
+            color: #ff4757;
+            transition: all 0.3s ease;
+        }
+        .life-icon.lost {
+            opacity: 0.3;
+            transform: scale(0.8);
+        }
+
+        #question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #333; /* Darker text for readability */
+        }
+
+        .options-list {
+            list-style-type: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background-color: rgba(255, 255, 255, 0.7); /* Slightly transparent white */
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            padding: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #333; /* Darker text for readability */
+        }
+
+        .option:hover {
+            background-color: #f0eada;
+            border-color: #aaa;
+        }
+        
+        .option-prefix {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .prefix-A { background-color: var(--option-a-color); }
+        .prefix-B { background-color: var(--option-b-color); }
+        .prefix-C { background-color: var(--option-c-color); }
+
+        .option.correct {
+            background-color: var(--correct-color);
+            border-color: #89e089;
+            color: white;
+        }
+        
+        .option.wrong {
+            background-color: var(--wrong-color);
+            border-color: #f17a77;
+            color: white;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+        }
+        
+        @media (max-width: 480px) {
+            #start-screen h1, #result-screen h2 { font-size: 1.8rem; }
+            #question-text { font-size: 1.2rem; }
+            .option { font-size: 1rem; }
+            .quiz-container { padding: 15px 20px 20px 35px; background-position: 25px 0, 0 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="quiz-app-container" id="container">
+        <div id="start-screen">
+            <h1>Eş Anlamlı Kelimeler</h1>
+            <p>Bu testle kelime bilgini sına. 12 soru ve 4 can hakkın var. Başarılar!</p>
+            <button class="start-btn" id="start-btn">Teste Başla</button>
+        </div>
+
+        <div class="quiz-container" id="quiz-container">
+            <div class="quiz-header">
+                 <div id="lives-container" class="lives-container">
+                    <span class="life-icon">❤️</span>
+                    <span class="life-icon">❤️</span>
+                    <span class="life-icon">❤️</span>
+                    <span class="life-icon">❤️</span>
+                </div>
+                <div id="question-counter" class="question-counter">Soru 1 / 12</div>
+            </div>
+            <div class="question-area">
+                <h2 id="question-text">Soru metni buraya gelecek...</h2>
+                <ul id="options-list" class="options-list">
+                </ul>
+            </div>
+        </div>
+
+        <div id="result-screen">
+            <h2 id="result-title">Test Bitti!</h2>
+            <p id="result-message">Skorun: 12 sorudan 10 doğru!</p>
+            <button class="restart-btn" id="restart-btn">Yeniden Başla</button>
+        </div>
+    </div>
+
+
+    <script>
+        const quizData = [
+            { question: "'Hekim' kelimesinin eş anlamlısı nedir?", options: ["Hasta", "İlaç", "Doktor"], answer: "Doktor" },
+            { question: "Hangi seçenekteki kelime çifti eş anlamlıdır?", options: ["Gece - Gündüz", "Sene - Yıl", "Ağır - Hafif"], answer: "Sene - Yıl" },
+            { question: "Dedemle birlikte anılarımızı yazdık. Cümlesindeki 'anı' yerine hangisi gelebilir?", options: ["Hatıra", "Rüya", "Mektup"], answer: "Hatıra" },
+            { question: "Aşağıdaki kelimelerden hangisi diğerlerinden farklıdır?", options: ["Aş", "Okul", "Yemek"], answer: "Okul" },
+            { question: "Cesur bir 'yüreği' vardı. Cümlesindeki 'yürek' kelimesinin eş anlamlısı nedir?", options: ["Akıl", "Kalp", "Kafa"], answer: "Kalp" },
+            { question: "Akşam bize 'misafir' gelecek. 'Misafir' kelimesinin eş anlamlısı hangisidir?", options: ["Akraba", "Arkadaş", "Konuk"], answer: "Konuk" },
+            { question: "Aşağıdaki kelimelerden hangisinin eş anlamlısı yoktur?", options: ["Güz", "Masa", "Ad"], answer: "Masa" },
+            { question: "Hangi kelime çifti eş anlamlıdır?", options: ["Deprem - Zelzele", "Islak - Kuru", "Doğru - Hata"], answer: "Deprem - Zelzele" },
+            { question: "Okumanın çok 'faydası' var. 'Fayda' kelimesinin eş anlamlısı nedir?", options: ["Zarar", "Yarar", "Kitap"], answer: "Yarar" },
+            { question: "Aşağıdaki kelimelerden hangisi 'küçük' ile eş anlamlı değildir?", options: ["Minik", "Ufak", "Büyük"], answer: "Büyük" },
+            { question: "'Kara' bir kedi gördüm. Cümledeki 'kara' kelimesinin eş anlamlısı nedir?", options: ["Beyaz", "Siyah", "Sarı"], answer: "Siyah" },
+            { question: "'Güz' mevsimi geldi. 'Güz' yerine hangi kelimeyi kullanabiliriz?", options: ["İlkbahar", "Yaz", "Sonbahar"], answer: "Sonbahar" }
+        ];
+
+        const startScreen = document.getElementById('start-screen');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const questionCounterEl = document.getElementById('question-counter');
+        const livesContainerEl = document.getElementById('lives-container');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsListEl = document.getElementById('options-list');
+
+        const resultTitleEl = document.getElementById('result-title');
+        const resultMessageEl = document.getElementById('result-message');
+
+        let shuffledQuestions, currentQuestionIndex;
+        let score = 0;
+        let lives = 4;
+        
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', startQuiz);
+
+        function startQuiz() {
+            startScreen.style.display = 'none';
+            resultScreen.style.display = 'none';
+            quizContainer.style.display = 'block';
+            
+            shuffledQuestions = shuffleArray([...quizData]);
+            currentQuestionIndex = 0;
+            score = 0;
+            lives = 4;
+            updateLivesDisplay();
+            setNextQuestion();
+        }
+
+        function setNextQuestion() {
+            resetState();
+            if (currentQuestionIndex < shuffledQuestions.length) {
+                showQuestion(shuffledQuestions[currentQuestionIndex]);
+            } else {
+                endQuiz();
+            }
+        }
+
+        function showQuestion(question) {
+            questionCounterEl.innerText = `Soru ${currentQuestionIndex + 1} / ${shuffledQuestions.length}`;
+            questionTextEl.innerText = question.question;
+            const prefixes = ['A', 'B', 'C'];
+            question.options.forEach((optionText, index) => {
+                const li = document.createElement('li');
+                li.classList.add('option');
+                
+                const prefixSpan = document.createElement('span');
+                prefixSpan.classList.add('option-prefix', `prefix-${prefixes[index]}`);
+                prefixSpan.innerText = prefixes[index];
+                
+                const textSpan = document.createElement('span');
+                textSpan.innerText = optionText;
+                
+                li.appendChild(prefixSpan);
+                li.appendChild(textSpan);
+                
+                li.addEventListener('click', selectAnswer);
+                optionsListEl.appendChild(li);
+            });
+        }
+
+        function resetState() {
+            while (optionsListEl.firstChild) {
+                optionsListEl.removeChild(optionsListEl.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedLi = e.currentTarget;
+            const selectedAnswer = selectedLi.querySelector('span:last-child').innerText;
+            const correct = selectedAnswer === shuffledQuestions[currentQuestionIndex].answer;
+            
+            Array.from(optionsListEl.children).forEach(li => {
+                li.classList.add('disabled');
+                const optionText = li.querySelector('span:last-child').innerText;
+                if (optionText === shuffledQuestions[currentQuestionIndex].answer) {
+                    li.classList.add('correct');
+                }
+            });
+
+            if (correct) {
+                score++;
+            } else {
+                lives--;
+                selectedLi.classList.add('wrong');
+                updateLivesDisplay();
+                if (lives === 0) {
+                    setTimeout(endQuiz, 1500);
+                    return;
+                }
+            }
+            
+            currentQuestionIndex++;
+            setTimeout(setNextQuestion, 1500);
+        }
+
+        function updateLivesDisplay() {
+            const lifeIcons = livesContainerEl.querySelectorAll('.life-icon');
+            lifeIcons.forEach((icon, index) => {
+                if (index < 4 - lives) {
+                    icon.classList.add('lost');
+                } else {
+                    icon.classList.remove('lost');
+                }
+            });
+        }
+
+        function endQuiz() {
+            quizContainer.style.display = 'none';
+            resultScreen.style.display = 'block';
+
+            if (lives === 0) {
+                resultTitleEl.innerText = "Canların Bitti!";
+                resultMessageEl.innerText = `Maalesef, oyunu tamamlayamadın. Ama üzülme, tekrar deneyebilirsin!`;
+            } else {
+                resultTitleEl.innerText = "Tebrikler!";
+                resultMessageEl.innerText = `Testi tamamladın! Skorun: ${shuffledQuestions.length} sorudan ${score} doğru.`;
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
